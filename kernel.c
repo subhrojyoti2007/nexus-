@@ -1,3 +1,4 @@
+#include<stdint.h>
 #include<stdarg.h>
 struct sbiret{
          long error;
@@ -22,6 +23,10 @@ struct sbiret sbi_call(long arg0, long arg1, long arg2,long arg3,long arg4,long 
     );
 
     return (struct sbiret){ .error = a0, .value = a1 };
+}
+
+void sbi_set_timer(uint64_t stime) {
+    sbi_call((long)(stime & 0xffffffff), (long)(stime >> 32), 0, 0, 0, 0, 0, 0x54494D45);
 }
 
 void putchar(char ch) {
@@ -111,9 +116,10 @@ void printf(const char *fmt, ...) {
 
 
 
-
+extern void trap_init(void);
 
 void kernel_main(void){
+         trap_init();
 
          puts("\nHello from NEXUS!\n");
  
