@@ -117,6 +117,8 @@ void printf(const char *fmt, ...) {
 
 
 extern void trap_init(void);
+extern void* alloc_page( void );
+extern void free_page ( void *ptr ) ;
 
 void kernel_main(void){
          trap_init();
@@ -124,6 +126,24 @@ void kernel_main(void){
          puts("\nHello from NEXUS!\n");
  
          printf("Booting %s v%d at 0x%x | Check: %d | Ready: 100%%\r\n", "NEXUS", 1, 0x80200000, -42);
+         uint32_t *p1 = alloc_page();
+         uint32_t *p2 = alloc_page();
+
+         p1[0] = 0x11111111;
+
+         p2[0] = 0x22222222;
+
+         printf(" 0x%x , 0x%x , 0x%x , 0x%x \n" , (uint32_t)p1, p1[0] , (uint32_t)p2, p2[0] );
+
+         free_page(p1);
+
+         uint32_t *p3 = alloc_page();
+
+         printf(" 0x%x , 0x%x , 0x%x\n", (uint32_t)p3, p3[0] , p2[0] );
+
+         free_page(p2);
+
+         free_page(p3);
 
          for(; ;){
               char ch = getchar();
